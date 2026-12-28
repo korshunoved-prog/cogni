@@ -16,6 +16,7 @@
 
 - исходный код приложения, Android-обёртки, лендинга, тестов и workflow;
 - схема БД (`database/schema.sql`), seed-скрипт (`database/seed.py`) и контент (`database/content.json`);
+- встроенная начальная база `app/data/initial.db` (генерируется из `database/seed.py`) и vendor-файлы sql.js;
 - документация в `docs/` и корневые README/AGENTS.
 
 ## Что не коммитится
@@ -31,6 +32,7 @@
 - `database/schema.sql` (или новая миграция);
 - `database/seed.py` и/или `database/content.json`;
 - `database/README.md`;
-- проверка: `python database/seed.py` и `PRAGMA integrity_check`.
+- проверка: `python database/seed.py`, `python scripts/build-initial-db.py` и `PRAGMA integrity_check`;
+- при изменении контента — `node scripts/build-content.js`.
 
 После этого — коммит и push.

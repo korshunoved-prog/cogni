@@ -1,8 +1,7 @@
 -- Разминка / Когнитивный дневник — локальная схема SQLite.
--- Версия схемы: 1.
+-- Версия схемы: 2 (v0.2 «Честный ритуал»).
 -- Все временные метки — ISO-8601 UTC (текст).
--- Приложение v0.1 пока хранит состояние в localStorage; эта БД — фундамент
--- для аккаунтов, синхронизации, платежей и будущего клинического контура.
+-- Основной слой хранения v0.2 — локальная SQLite; сервера и синхронизации нет.
 
 PRAGMA foreign_keys = ON;
 
@@ -12,12 +11,26 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
   applied_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
--- Справочник игр. ID совпадают с ключами GAMES в app/js/app.js.
+CREATE TABLE IF NOT EXISTS app_meta (
+  key    TEXT PRIMARY KEY,
+  value  TEXT NOT NULL
+);
+
+-- 8 категорий каталога. Это категории контента, а не клинические домены.
+CREATE TABLE IF NOT EXISTS categories (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  description TEXT,
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+-- Справочник 11 игр v0.2. Внутренние ID chgk/own сохранены для совместимости.
 CREATE TABLE IF NOT EXISTS games (
   id           TEXT PRIMARY KEY,
   title        TEXT NOT NULL,
   description  TEXT,
-  domain       TEXT NOT NULL,
+  category_id  TEXT NOT NULL REFERENCES categories(id),
+  domain       TEXT, -- устаревшее поле v0.1; в v0.2 не использовать как «домен»
   tier         TEXT NOT NULL CHECK (tier IN ('★', '○', '◇')),
   icon         TEXT,
   sort_order   INTEGER NOT NULL DEFAULT 0,
@@ -25,14 +38,15 @@ CREATE TABLE IF NOT EXISTS games (
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE INDEX IF NOT EXISTS idx_games_category ON games(category_id, active);
 
--- Контент: вопросы ЧГК-подобные, «Своя игра»-подобные, ассоциации, «лишнее», слова.
--- options_json/answer_json/metadata_json — JSON-текст; при необходимости можно
--- перейти на jsonb в PostgreSQL без изменения логики.
+-- Контент. options_json/answer_json/metadata_json — JSON-текст.
 CREATE TABLE IF NOT EXISTS content_items (
   id             TEXT PRIMARY KEY,
   game_id        TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
-  content_type   TEXT NOT NULL CHECK (content_type IN ('chgk', 'own', 'assoc', 'odd', 'word')),
+  content_type   TEXT NOT NULL CHECK (content_type IN
+                   ('chgk', 'own', 'assoc', 'odd', 'word',
+                    'memori', 'rotation', 'shopping', 'confidence')),
   category       TEXT,
   prompt         TEXT NOT NULL,
   options_json   TEXT,
@@ -49,8 +63,6 @@ CREATE TABLE IF NOT EXISTS content_items (
 CREATE INDEX IF NOT EXISTS idx_content_game_status ON content_items(game_id, status);
 CREATE INDEX IF NOT EXISTS idx_content_type ON content_items(content_type);
 
--- Пользователи. Для локального прототипа достаточно одного пользователя 'local';
--- для продакшена здесь появятся внешние идентификаторы/способы входа.
 CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,
   display_name  TEXT,
@@ -63,22 +75,22 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS user_settings (
   user_id        TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  mix_minutes    INTEGER NOT NULL DEFAULT 10 CHECK (mix_minutes IN (5, 10, 15, 20)),
+  mix_minutes    INTEGER NOT NULL DEFAULT 10 CHECK (mix_minutes IN (5, 10, 15)),
+  theme          TEXT NOT NULL DEFAULT 'warm' CHECK (theme IN ('warm', 'contrast')),
+  font_scale     INTEGER NOT NULL DEFAULT 100 CHECK (font_scale IN (100, 115, 130, 150)),
   reminder_time  TEXT,
   goals_json     TEXT,
   updated_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
--- Снимок состояния, совместимого с текущим localStorage-форматом:
--- {v, created, days, attempts, settings, seen}. Удобно для переноса без потерь.
+-- Снимок для переноса/бэкапа. Не второй источник истины в runtime.
 CREATE TABLE IF NOT EXISTS user_state (
   user_id     TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   state_json  TEXT NOT NULL,
-  version     INTEGER NOT NULL DEFAULT 1,
+  version     INTEGER NOT NULL DEFAULT 2,
   updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
--- День: чек-ин и факт завершения сессии.
 CREATE TABLE IF NOT EXISTS days (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -92,12 +104,11 @@ CREATE TABLE IF NOT EXISTS days (
   UNIQUE (user_id, day)
 );
 
--- Сессия — собранный микс на день.
 CREATE TABLE IF NOT EXISTS sessions (
   id               TEXT PRIMARY KEY,
   user_id          TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   day              TEXT NOT NULL,
-  planned_minutes  INTEGER NOT NULL,
+  planned_minutes  INTEGER NOT NULL CHECK (planned_minutes IN (5, 10, 15)),
   mix_json         TEXT NOT NULL, -- массив game_id
   reason           TEXT,
   status           TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned', 'in_progress', 'completed', 'abandoned')),
@@ -108,15 +119,14 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS idx_sessions_user_day ON sessions(user_id, day);
 CREATE INDEX IF NOT EXISTS idx_sessions_status ON sessions(status);
 
--- Одна попытка одной игры. accuracy и median_rt_ms — разные метрики;
--- не смешивать их в один «процент по области».
 CREATE TABLE IF NOT EXISTS attempts (
   id               TEXT PRIMARY KEY,
   user_id          TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   session_id       TEXT REFERENCES sessions(id) ON DELETE SET NULL,
   game_id          TEXT NOT NULL REFERENCES games(id),
+  category_id      TEXT REFERENCES categories(id),
   content_item_id  TEXT REFERENCES content_items(id) ON DELETE SET NULL,
-  domain           TEXT,
+  domain           TEXT, -- устаревшее поле v0.1
   started_at       TEXT,
   finished_at      TEXT,
   duration_ms      INTEGER,
@@ -130,19 +140,41 @@ CREATE INDEX IF NOT EXISTS idx_attempts_user_time ON attempts(user_id, finished_
 CREATE INDEX IF NOT EXISTS idx_attempts_game_time ON attempts(game_id, finished_at);
 CREATE INDEX IF NOT EXISTS idx_attempts_session ON attempts(session_id);
 
--- Агрегаты по дням для быстрых отчётов и будущих графиков.
+-- Поответные данные для «Ставки на уверенность» и будущих задач.
+CREATE TABLE IF NOT EXISTS item_responses (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id          TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  attempt_id       TEXT NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+  content_item_id  TEXT REFERENCES content_items(id) ON DELETE SET NULL,
+  selected_json    TEXT,
+  correct          INTEGER CHECK (correct IS NULL OR correct IN (0, 1)),
+  confidence       INTEGER CHECK (confidence IS NULL OR confidence IN (0, 1, 2)),
+  rt_ms            INTEGER,
+  created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_item_responses_attempt ON item_responses(attempt_id);
+
+-- Какие единицы контента уже показывались пользователю (стабильные ID).
+CREATE TABLE IF NOT EXISTS seen_items (
+  user_id          TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content_item_id  TEXT NOT NULL REFERENCES content_items(id) ON DELETE CASCADE,
+  seen_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (user_id, content_item_id)
+);
+
 CREATE TABLE IF NOT EXISTS daily_progress (
   user_id             TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   day                 TEXT NOT NULL,
   sessions_count      INTEGER NOT NULL DEFAULT 0,
   attempts_count      INTEGER NOT NULL DEFAULT 0,
   active_minutes      INTEGER NOT NULL DEFAULT 0,
-  accuracy_json       TEXT, -- по доменам; отдельно от RT
+  accuracy_json       TEXT,
   updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   PRIMARY KEY (user_id, day)
 );
 
--- Подписки и платежи (провайдер пока не подключён).
+-- Подписки, платежи, B2B/B2G, согласия и клинический контур — будущие слои.
+-- В v0.2 таблицы пусты и не используются.
 CREATE TABLE IF NOT EXISTS subscriptions (
   id                  TEXT PRIMARY KEY,
   user_id             TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -157,12 +189,10 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 );
 CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_id, status);
 
--- B2B/B2G-контуры. Индивидуальные когнитивные результаты не выдаются
--- работодателю; для этого потребуется отдельная политика и согласия.
 CREATE TABLE IF NOT EXISTS organizations (
   id          TEXT PRIMARY KEY,
   name        TEXT NOT NULL,
-  type        TEXT, -- employer / clinic / insurer / region
+  type        TEXT,
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
@@ -174,7 +204,6 @@ CREATE TABLE IF NOT EXISTS org_members (
   PRIMARY KEY (org_id, user_id)
 );
 
--- Согласия: сервис, AI, голос, исследования, раскрытие врачу/родственнику.
 CREATE TABLE IF NOT EXISTS consents (
   id          TEXT PRIMARY KEY,
   user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -186,7 +215,6 @@ CREATE TABLE IF NOT EXISTS consents (
 );
 CREATE INDEX IF NOT EXISTS idx_consents_user_kind ON consents(user_id, kind);
 
--- Связь «пациент — ухаживающий» с явными правами и согласием.
 CREATE TABLE IF NOT EXISTS caregiver_links (
   id                  TEXT PRIMARY KEY,
   user_id             TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -197,12 +225,10 @@ CREATE TABLE IF NOT EXISTS caregiver_links (
   UNIQUE (user_id, caregiver_user_id)
 );
 
--- Клинические инструменты — отдельный слой, не игровые попытки.
--- Заполняется только после лицензирования/валидации и по правилам специалиста.
 CREATE TABLE IF NOT EXISTS clinical_assessments (
   id              TEXT PRIMARY KEY,
   user_id         TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  instrument      TEXT NOT NULL, -- Mini-Cog / 3-КТ / MoCA / MMSE / AD8 / GDS-15 / IADL / ...
+  instrument      TEXT NOT NULL,
   score_json      TEXT,
   administered_by TEXT,
   assessed_at     TEXT NOT NULL,
@@ -215,7 +241,7 @@ CREATE INDEX IF NOT EXISTS idx_clinical_user_time ON clinical_assessments(user_i
 CREATE TABLE IF NOT EXISTS reports (
   id           TEXT PRIMARY KEY,
   user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  report_type  TEXT NOT NULL, -- weekly / monthly / clinician / caregiver
+  report_type  TEXT NOT NULL,
   period_start TEXT,
   period_end   TEXT,
   payload_json TEXT,
@@ -223,10 +249,10 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 
 CREATE TABLE IF NOT EXISTS events (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id     TEXT REFERENCES users(id) ON DELETE SET NULL,
-  event_name  TEXT NOT NULL,
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id      TEXT REFERENCES users(id) ON DELETE SET NULL,
+  event_name   TEXT NOT NULL,
   payload_json TEXT,
-  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_events_name_time ON events(event_name, created_at);

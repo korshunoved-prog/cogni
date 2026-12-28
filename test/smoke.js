@@ -74,8 +74,14 @@ function run(name, seed, after) {
   }
 }
 
-const d = new Date().toISOString().slice(0, 10);
-const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+const localDay = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+};
+const d = localDay(new Date());
+const yesterday = localDay(new Date(Date.now() - 86400000));
 
 let ok = true;
 ok = run('первый запуск → интро', null) && ok;

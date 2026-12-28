@@ -11,8 +11,8 @@ android {
         applicationId = "ru.razminka.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     buildTypes {
@@ -29,6 +29,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation("androidx.webkit:webkit:1.11.0")
 }
 
 /* Копируем веб-приложение в assets перед сборкой.
