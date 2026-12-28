@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разминка — три варианта дизайна</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:#ECE9E2;color:#1E2A32;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    line-height:1.45;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:46px 24px 90px}
+
+  h1{font-size:40px;line-height:1.1;letter-spacing:-.8px;margin:0 0 8px}
+  .sub{color:#65727D;font-size:18px;margin:0 0 8px;max-width:70ch}
+  .rule{height:1px;background:#D8D3C9;margin:32px 0}
+
+  .band{
+    display:grid;grid-template-columns:320px 1fr;gap:36px;
+    padding:40px 0;border-top:1px solid #D8D3C9;align-items:start;
+  }
+  .meta h2{font-size:28px;margin:0 0 4px;letter-spacing:-.4px}
+  .tag{display:inline-block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+       color:#7A8792;margin-bottom:14px}
+  .meta p{margin:0 0 12px;color:#46525E;font-size:16px}
+  .swatches{display:flex;gap:8px;margin:16px 0 18px;flex-wrap:wrap}
+  .sw{width:46px;height:46px;border-radius:12px;border:1px solid rgba(0,0,0,.08)}
+  .sw small{display:none}
+  .notes{margin:0;padding-left:18px;color:#46525E;font-size:15px}
+  .notes li{margin-bottom:6px}
+
+  .shots{display:flex;gap:26px;flex-wrap:wrap}
+
+  /* ---------- общая «рамка» телефона ---------- */
+  .phone{
+    width:272px;height:560px;border-radius:38px;padding:18px;position:relative;overflow:hidden;
+    background:var(--bg);color:var(--ink);border:1px solid var(--line);
+    box-shadow:var(--shadow);font-family:var(--font-ui);
+    display:flex;flex-direction:column;
+  }
+  .phone:after{ /* блик */
+    content:"";position:absolute;top:-40%;left:-30%;width:80%;height:120%;
+    background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,0));
+    transform:rotate(18deg);pointer-events:none;
+  }
+  .ph-kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .ph-h{font-family:var(--font-display);font-size:27px;line-height:1.08;margin:6px 0 2px;font-weight:700;letter-spacing:-.02em}
+  .ph-sub{font-size:12px;color:var(--muted);margin:0 0 16px}
+
+  .ph-check{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:var(--soft);border-radius:var(--radius);padding:11px 13px;
+    font-size:12.5px;margin-bottom:16px;
+  }
+  .ph-chips{display:flex;gap:5px}
+  .ph-chip{width:15px;height:15px;border-radius:50%;background:var(--line)}
+  .ph-chip.on{background:var(--accent)}
+
+  .ph-row{
+    display:flex;align-items:center;gap:11px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:11px 12px;margin-bottom:9px;font-size:13px;
+  }
+  .ph-ic{
+    width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:var(--soft);
+    display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:14px;
+  }
+  .ph-row b{display:block;font-weight:600}
+  .ph-row span{display:block;font-size:11px;color:var(--muted)}
+  .ph-go{
+    margin-top:auto;text-align:center;background:var(--accent);color:var(--btn-ink,#fff);
+    border-radius:var(--radius);padding:15px;font-weight:700;font-size:14.5px;letter-spacing:.01em;
+  }
+  .ph-streak{display:flex;gap:5px;margin-top:14px;justify-content:center}
+  .ph-streak i{width:100%;height:6px;border-radius:3px;background:var(--line);display:block}
+  .ph-streak i.on{background:var(--accent)}
+
+  /* экран задачи */
+  .ph-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:18px}
+  .ph-bar i{display:block;height:100%;width:62%;background:var(--accent)}
+  .ph-q{font-family:var(--font-display);font-size:22px;line-height:1.22;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+  .ph-qcat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .ph-a{
+    border:1px solid var(--line);background:var(--card);border-radius:var(--radius);
+    padding:13px 14px;font-size:13.5px;margin-bottom:8px;color:var(--ink);
+  }
+  .ph-a.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .ph-a.correct{border-color:var(--ok,var(--accent));background:var(--ok-soft,var(--soft))}
+  .ph-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:12px}
+
+  /* =========================================================
+     ВАРИАНТ 1 — ТЁПЛАЯ БУМАГА
+     ========================================================= */
+  .v1{
+    --bg:#F7F2E8;--card:#FFFDF8;--ink:#2E3A32;--muted:#7E877A;
+    --accent:#C4623C;--line:#DED4C1;--soft:#EFE4D1;--radius:14px;
+    --shadow:0 2px 0 rgba(46,58,50,.06);
+    --font-display:Georgia,"Times New Roman",serif;
+    --font-ui:"Segoe UI",system-ui,sans-serif;
+    --ok:#5E8062;--ok-soft:#E4ECDF;
+  }
+  .v1 .phone{border-radius:34px;border-color:#DCD2BE}
+  .v1 .ph-h{font-weight:700}
+  .v1 .ph-row{border-radius:12px;box-shadow:none}
+  .v1 .ph-row .ph-ic{border:1px solid var(--line);background:transparent}
+  .v1 .ph-a{border-radius:12px}
+  .v1 .ph-a.sel{border-color:var(--accent);box-shadow:none;background:#FBEFE6}
+  .v1 .ph-go{box-shadow:0 2px 0 #A34E2D}
+  .v1 .ph-check{border:1px solid var(--line);background:transparent}
+
+  /* =========================================================
+     ВАРИАНТ 2 — НОЧНОЙ САД
+     ========================================================= */
+  .v2{
+    --bg:#0E1A1D;--card:#16282C;--ink:#E7F0EA;--muted:#8FA6A0;
+    --accent:#63D2B0;--line:#243A3E;--soft:#1B3135;--radius:18px;
+    --shadow:0 18px 40px rgba(0,0,0,.45);
+    --font-display:"Segoe UI",system-ui,sans-serif;
+    --font-ui:"Segoe UI",system-ui,sans-serif;
+    --btn-ink:#08221C;--ok:#8BE3C6;--ok-soft:#173A33;
+  }
+  .v2 .phone{border-color:#233A3E}
+  .v2 .ph-h{font-weight:300;font-size:30px;letter-spacing:-.01em}
+  .v2 .ph-row{background:rgba(255,255,255,.03);border-color:#22383C}
+  .v2 .ph-ic{background:rgba(99,210,176,.12);border-radius:12px}
+  .v2 .ph-go{box-shadow:0 0 22px rgba(99,210,176,.28)}
+  .v2 .ph-q{font-weight:400;font-size:23px}
+  .v2 .ph-a{background:rgba(255,255,255,.03);border-color:#243A3E}
+  .v2 .ph-a.sel{background:rgba(99,210,176,.10);box-shadow:none}
+  .v2 .ph-chip.on{box-shadow:0 0 8px rgba(99,210,176,.7)}
+
+  /* =========================================================
+     ВАРИАНТ 3 — СМЕЛЫЙ КОНТРАСТ
+     ========================================================= */
+  .v3{
+    --bg:#F2F1EC;--card:#FFFFFF;--ink:#101010;--muted:#6B6B66;
+    --accent:#2447FF;--coral:#FF5A36;--line:#101010;--soft:#E4E3DC;--radius:4px;
+    --shadow:none;
+    --font-display:"Arial Black","Segoe UI",sans-serif;
+    --font-ui:"Segoe UI",system-ui,sans-serif;
+    --btn-ink:#FFFFFF;--ok:#2447FF;--ok-soft:#E3E7FF;
+  }
+  .v3 .phone{border-radius:22px;border:2px solid #101010;padding:18px}
+  .v3 .ph-h{text-transform:uppercase;font-size:24px;letter-spacing:-.02em;line-height:1.02}
+  .v3 .ph-sub{text-transform:uppercase;letter-spacing:.12em;font-size:10px}
+  .v3 .ph-row{
+    border:2px solid #101010;border-radius:4px;box-shadow:4px 4px 0 #101010;
+    margin-bottom:12px;background:#fff;
+  }
+  .v3 .ph-ic{background:#101010;color:#fff;border-radius:3px}
+  .v3 .ph-go{
+    border-radius:4px;background:#101010;color:#fff;box-shadow:5px 5px 0 #2447FF;
+    text-transform:uppercase;letter-spacing:.08em;font-size:13px;
+  }
+  .v3 .ph-streak i{border-radius:0;height:8px;background:#D8D6CE}
+  .v3 .ph-streak i.on{background:#2447FF}
+  .v3 .ph-check{border-radius:4px;border:2px solid #101010;background:#fff}
+  .v3 .ph-chip{border-radius:3px;background:#D8D6CE}
+  .v3 .ph-chip.on{background:#2447FF}
+  .v3 .ph-q{font-size:21px;line-height:1.12;letter-spacing:-.01em}
+  .v3 .ph-a{border:2px solid #101010;border-radius:4px;font-weight:600}
+  .v3 .ph-a.sel{background:#2447FF;color:#fff;box-shadow:4px 4px 0 #101010}
+  .v3 .ph-bar{height:8px;border-radius:0;background:#D8D6CE}
+  .v3 .ph-bar i{background:#FF5A36}
+
+  /* ---------- финальная рекомендация ---------- */
+  .pick{background:#FFFFFF;border:1px solid #D8D3C9;border-radius:20px;padding:26px;margin-top:10px}
+  .pick h2{margin:0 0 12px;font-size:24px}
+  .pick table{width:100%;border-collapse:collapse;font-size:15px}
+  .pick td,.pick th{text-align:left;padding:9px 10px;border-bottom:1px solid #EAE6DE}
+  .pick th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7A8792;font-weight:600}
+  .pick p{color:#46525E;font-size:15px;margin:14px 0 0}
+
+  footer{margin-top:50px;color:#7A8792;font-size:14px}
+
+  @media (max-width:1020px){
+    .band{grid-template-columns:1fr;gap:22px}
+    .phone{width:270px}
+  }
+  @media (max-width:640px){
+    h1{font-size:30px}
+    .shots{gap:16px;justify-content:center}
+    .phone{width:calc(100vw - 84px);max-width:300px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Три варианта дизайна</h1>
+  <p class="sub">Один и тот же продукт — три настроения и три палитры. Структура экранов остаётся как в версии 0.1, меняются цвет, шрифт, форма и «характер».</p>
+
+  <!-- ================= ВАРИАНТ 1 ================= -->
+  <div class="band v1">
+    <div class="meta">
+      <div class="tag">Вариант 1</div>
+      <h2>Тёплая бумага</h2>
+      <p>Личный дневник, а не приложение. Кремовая бумага, терракота, шалфей, шрифт с засечками. Тонкие линии вместо теней.</p>
+      <div class="swatches">
+        <div class="sw" style="background:#F7F2E8" title="#F7F2E8"></div>
+        <div class="sw" style="background:#FFFDF8" title="#FFFDF8"></div>
+        <div class="sw" style="background:#2E3A32" title="#2E3A32"></div>
+        <div class="sw" style="background:#C4623C" title="#C4623C"></div>
+        <div class="sw" style="background:#EFE4D1" title="#EFE4D1"></div>
+      </div>
+      <ul class="notes">
+        <li>Georgia для заголовков и цифр — «записи от руки»</li>
+        <li>Карточки без теней, тонкая рамка, скругление 12–14</li>
+        <li>Подходит дневниковому позиционированию</li>
+        <li>Самый мягкий контраст — проверять на солнце</li>
+      </ul>
+    </div>
+    <div class="shots">
+
+      <div class="phone">
+        <div class="ph-kicker">11 декабря · 10 минут</div>
+        <div class="ph-h">Сегодня</div>
+        <p class="ph-sub">Добрый вечер. Как голова?</p>
+
+        <div class="ph-check">
+          <span>Настроение</span>
+          <span class="ph-chips"><span class="ph-chip on"></span><span class="ph-chip on"></span><span class="ph-chip"></span><span class="ph-chip"></span><span class="ph-chip"></span></span>
+        </div>
+
+        <div class="ph-row"><span class="ph-ic">▤</span><span><b>Память</b><span>запомнить и узнать</span></span></div>
+        <div class="ph-row"><span class="ph-ic">?</span><span><b>ЧГК</b><span>вопрос на минуту</span></span></div>
+        <div class="ph-row"><span class="ph-ic">▦</span><span><b>Своя игра</b><span>выбери тему</span></span></div>
+        <div class="ph-row"><span class="ph-ic">⚡</span><span><b>Реакция</b><span>скорость</span></span></div>
+
+        <div class="ph-go">Начать</div>
+        <div class="ph-streak"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="phone">
+        <div class="ph-meta"><span>ЧГК · 1 / 5</span><span>00:41</span></div>
+        <div class="ph-bar"><i></i></div>
+        <div class="ph-q">Столица Австралии?</div>
+        <div class="ph-qcat">География</div>
+        <div class="ph-a sel">Канберра</div>
+        <div class="ph-a">Сидней</div>
+        <div class="ph-a">Мельбурн</div>
+        <div class="ph-a">Перт</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= ВАРИАНТ 2 ================= -->
+  <div class="band v2">
+    <div class="meta">
+      <div class="tag">Вариант 2</div>
+      <h2>Ночной сад</h2>
+      <p>Вечерний ритуал: тёмный фон, мята и янтарь, мягкое свечение. Спокойно и тихо, хорошо для сессии перед сном.</p>
+      <div class="swatches">
+        <div class="sw" style="background:#0E1A1D" title="#0E1A1D"></div>
+        <div class="sw" style="background:#16282C" title="#16282C"></div>
+        <div class="sw" style="background:#63D2B0" title="#63D2B0"></div>
+        <div class="sw" style="background:#E7F0EA" title="#E7F0EA"></div>
+        <div class="sw" style="background:#243A3E" title="#243A3E"></div>
+      </div>
+      <ul class="notes">
+        <li>Тёмная тема — снижает нагрузку вечером</li>
+        <li>Акцент мятой, кнопки с лёгким свечением</li>
+        <li>Лёгкий вес шрифта, больше воздуха</li>
+        <li>Проверить контраст по WCAG для 45+</li>
+      </ul>
+    </div>
+    <div class="shots">
+
+      <div class="phone">
+        <div class="ph-kicker">11 декабря · 10 минут</div>
+        <div class="ph-h">Сегодня</div>
+        <p class="ph-sub">Добрый вечер. Как голова?</p>
+
+        <div class="ph-check">
+          <span>Настроение</span>
+          <span class="ph-chips"><span class="ph-chip on"></span><span class="ph-chip on"></span><span class="ph-chip"></span><span class="ph-chip"></span><span class="ph-chip"></span></span>
+        </div>
+
+        <div class="ph-row"><span class="ph-ic">▤</span><span><b>Память</b><span>запомнить и узнать</span></span></div>
+        <div class="ph-row"><span class="ph-ic">?</span><span><b>ЧГК</b><span>вопрос на минуту</span></span></div>
+        <div class="ph-row"><span class="ph-ic">▦</span><span><b>Своя игра</b><span>выбери тему</span></span></div>
+        <div class="ph-row"><span class="ph-ic">⚡</span><span><b>Реакция</b><span>скорость</span></span></div>
+
+        <div class="ph-go">Начать</div>
+        <div class="ph-streak"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="phone">
+        <div class="ph-meta"><span>ЧГК · 1 / 5</span><span>00:41</span></div>
+        <div class="ph-bar"><i></i></div>
+        <div class="ph-q">Столица Австралии?</div>
+        <div class="ph-qcat">География</div>
+        <div class="ph-a sel">Канберра</div>
+        <div class="ph-a">Сидней</div>
+        <div class="ph-a">Мельбурн</div>
+        <div class="ph-a">Перт</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= ВАРИАНТ 3 ================= -->
+  <div class="band v3">
+    <div class="meta">
+      <div class="tag">Вариант 3</div>
+      <h2>Смелый контраст</h2>
+      <p>Тренировочный дневник спортсмена: чёрные рамки, сдвинутая тень, электрический синий и коралл, крупные цифры.</p>
+      <div class="swatches">
+        <div class="sw" style="background:#F2F1EC" title="#F2F1EC"></div>
+        <div class="sw" style="background:#101010" title="#101010"></div>
+        <div class="sw" style="background:#2447FF" title="#2447FF"></div>
+        <div class="sw" style="background:#FF5A36" title="#FF5A36"></div>
+        <div class="sw" style="background:#FFFFFF" title="#FFFFFF"></div>
+      </div>
+      <ul class="notes">
+        <li>Arial Black для заголовков — максимальная энергия</li>
+        <li>Карточки с жёсткой рамкой и офсетной тенью</li>
+        <li>Самый высокий контраст — хорошо читается</li>
+        <li>Может выглядеть моложе, чем нужно аудитории 45+</li>
+      </ul>
+    </div>
+    <div class="shots">
+
+      <div class="phone">
+        <div class="ph-kicker">11 декабря · 10 минут</div>
+        <div class="ph-h">Сегодня</div>
+        <p class="ph-sub">Добрый вечер. Как голова?</p>
+
+        <div class="ph-check">
+          <span>Настроение</span>
+          <span class="ph-chips"><span class="ph-chip on"></span><span class="ph-chip on"></span><span class="ph-chip"></span><span class="ph-chip"></span><span class="ph-chip"></span></span>
+        </div>
+
+        <div class="ph-row"><span class="ph-ic">▤</span><span><b>Память</b><span>запомнить и узнать</span></span></div>
+        <div class="ph-row"><span class="ph-ic">?</span><span><b>ЧГК</b><span>вопрос на минуту</span></span></div>
+        <div class="ph-row"><span class="ph-ic">▦</span><span><b>Своя игра</b><span>выбери тему</span></span></div>
+        <div class="ph-row"><span class="ph-ic">⚡</span><span><b>Реакция</b><span>скорость</span></span></div>
+
+        <div class="ph-go">Начать</div>
+        <div class="ph-streak"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="phone">
+        <div class="ph-meta"><span>ЧГК · 1 / 5</span><span>00:41</span></div>
+        <div class="ph-bar"><i></i></div>
+        <div class="ph-q">Столица Австралии?</div>
+        <div class="ph-qcat">География</div>
+        <div class="ph-a sel">Канберра</div>
+        <div class="ph-a">Сидней</div>
+        <div class="ph-a">Мельбурн</div>
+        <div class="ph-a">Перт</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="pick">
+    <h2>Как выбирать</h2>
+    <table>
+      <tr><th>Вариант</th><th>Настроение</th><th>Сильная сторона</th><th>Риск</th></tr>
+      <tr><td><b>Тёплая бумага</b></td><td>дневник, спокойствие, «своё»</td><td>совпадает с позиционированием «наблюдение за собой»; тёплый, не медицинский</td><td>мягкий контраст, меньше «вау»</td></tr>
+      <tr><td><b>Ночной сад</b></td><td>вечерний ритуал, тишина</td><td>отличается от всех конкурентов; приятно вечером</td><td>тёмная тема не всем подходит; нужна отдельная проверка на контраст</td></tr>
+      <tr><td><b>Смелый контраст</b></td><td>спорт, энергия, цифры</td><td>лучшая читаемость; заметный, «продуктовый» вид</td><td>может казаться моложе аудитории</td></tr>
+    </table>
+    <p>Я бы взял <b>«Тёплую бумагу»</b> как основной и <b>«Ночной сад»</b> как тёмную тему — это два режима одного продукта. «Смелый контраст» хорош как экспресс-тест на лендинге: он лучше всех смотрится в рекламе и на скриншотах.</p>
+    <p>Палитры уже разложены по CSS-переменным — переключение темы в приложении занимает один блок в <code>styles.css</code>.</p>
+  </div>
+
+  <footer>Разминка · варианты дизайна · структура экранов не меняется</footer>
+</div>
+</body>
+</html>

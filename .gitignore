@@ -1,0 +1,30 @@
+# Локальная база и её служебные файлы
+database/*.db
+database/*.db-*
+database/*.sqlite
+database/*.sqlite3
+database/*.backup.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Android/Gradle
+.gradle/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+
+# IDE/OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Логи и временные файлы
+*.log
+*.tmp
+tmp/

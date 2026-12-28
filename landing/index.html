@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разминка — пять минут в день для ясной головы</title>
+<meta name="description" content="Ежедневный микс коротких задач: память, ЧГК, Своя игра, реакция, ассоциации. Честная динамика вместо выдуманного IQ.">
+<style>
+  :root{
+    --bg:#FAF7F3; --card:#fff; --ink:#1E2A32; --muted:#6C7A86;
+    --line:#E9E1D9; --accent:#C0392B; --accent-dark:#9E2E22; --soft:#F7E4E0;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-size:18px;line-height:1.5;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+  header{padding:18px 0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .logo{font-weight:800;font-size:21px;letter-spacing:-.2px}
+  .logo span{color:var(--accent)}
+  .nav a{color:var(--muted);text-decoration:none;font-size:16px;margin-left:22px}
+  .nav a:hover{color:var(--accent)}
+
+  .hero{padding:64px 0 46px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+  h1{font-size:52px;line-height:1.08;letter-spacing:-1px;margin:0 0 18px}
+  .lead{font-size:21px;color:#3D4B56;margin:0 0 26px;max-width:33ch}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--accent);color:#fff;text-decoration:none;
+    padding:16px 24px;border-radius:14px;font-weight:700;font-size:18px;
+    border:0;cursor:pointer;transition:background .15s, transform .06s;
+  }
+  .btn:hover{background:var(--accent-dark)}
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+  .btn.ghost:hover{background:var(--soft)}
+  .note{font-size:15px;color:var(--muted);margin-top:14px}
+
+  .phone{
+    background:var(--card);border:1px solid var(--line);border-radius:36px;
+    padding:18px;box-shadow:0 18px 50px rgba(30,42,50,.10);max-width:330px;margin-left:auto;
+  }
+  .screen{background:#FBF9F6;border-radius:24px;padding:16px;min-height:430px}
+  .s-title{font-weight:800;font-size:22px}
+  .s-date{color:var(--muted);font-size:13px;margin-bottom:12px}
+  .s-check{background:#F2F5F8;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+  .dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#DDE3E9;margin-left:5px}
+  .dots i.on{background:var(--accent)}
+  .s-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;font-size:14px}
+  .s-ic{width:30px;height:30px;border-radius:8px;background:#F1ECE6;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px}
+  .s-go{background:var(--accent);color:#fff;text-align:center;border-radius:12px;padding:13px;font-weight:700;margin-top:12px;font-size:15px}
+
+  section{padding:54px 0;border-top:1px solid var(--line)}
+  h2{font-size:34px;letter-spacing:-.5px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 30px;font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card .ic{font-size:24px;color:var(--accent);margin-bottom:10px}
+  .card h3{margin:0 0 6px;font-size:19px}
+  .card p{margin:0;color:var(--muted);font-size:16px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .num{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:12px}
+
+  .honest{background:#FFF8E6;border:1px solid #F0DCA6;border-radius:var(--radius);padding:26px}
+  .honest h3{margin:0 0 10px;font-size:21px}
+  .honest p{margin:0 0 10px;color:#5E4A14}
+  .honest p:last-child{margin-bottom:0}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600;font-size:18px}
+  summary::-webkit-details-marker{display:none}
+  details p{margin:12px 0 0;color:var(--muted)}
+
+  .dl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .dl h3{margin:0 0 4px;font-size:22px}
+
+  footer{padding:34px 0 60px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+  footer p{margin:6px 0}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;padding-top:40px}
+    .phone{margin:10px auto 0}
+    h1{font-size:38px}
+    .grid,.steps{grid-template-columns:1fr}
+    .nav a{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">Разминка<span>.</span></div>
+    <nav>
+      <a href="#inside">Что внутри</a>
+      <a href="#how">Как это работает</a>
+      <a href="#honest">Честно</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <h1>Пять минут в день для ясной головы</h1>
+      <p class="lead">Память, ЧГК, «Своя игра», реакция, ассоциации. Короткий микс каждый день — и честная динамика вместо выдуманного IQ.</p>
+      <div class="cta">
+        <a class="btn" id="apk" href="razminka.apk" download>Скачать для Android</a>
+        <a class="btn ghost" href="../app/index.html">Открыть в браузере</a>
+      </div>
+      <p class="note">Android 7+ · около 3 МБ · без рекламы, аккаунтов и интернета</p>
+      <p class="note" style="margin-top:6px">APK собирается в GitHub Actions. Если кнопка пока не работает — см. README, раздел «Как получить APK».</p>
+    </div>
+
+    <div class="phone">
+      <div class="screen">
+        <div class="s-title">Сегодня</div>
+        <div class="s-date">11 декабря · 10 минут</div>
+        <div class="s-check"><span>Как голова?</span><span class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
+        <div class="s-row"><span class="s-ic">▤</span><span>Память</span></div>
+        <div class="s-row"><span class="s-ic">?</span><span>ЧГК</span></div>
+        <div class="s-row"><span class="s-ic">▦</span><span>Своя игра</span></div>
+        <div class="s-row"><span class="s-ic">⚡</span><span>Реакция</span></div>
+        <div class="s-go">Начать</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="inside">
+    <h2>Что внутри</h2>
+    <p class="sub">Шесть типов задач. В день — короткий микс из нескольких.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">▤</div><h3>Память</h3><p>Запомнить двенадцать слов и узнать их среди других. Считаем не только попадания, но и ложные.</p></div>
+      <div class="card"><div class="ic">?</div><h3>ЧГК</h3><p>Вопрос на минуту. Не «кто это сказал», а «подумай и выбери».</p></div>
+      <div class="card"><div class="ic">▦</div><h3>Своя игра</h3><p>Пять тем, клетки со стоимостью. Берите дорогие — или надёжные.</p></div>
+      <div class="card"><div class="ic">⚡</div><h3>Реакция</h3><p>Десять проб на скорость. Показываем медиану и разброс — он важнее среднего.</p></div>
+      <div class="card"><div class="ic">≈</div><h3>Ассоциации</h3><p>Найти три слова, связанных с заданным. Работает на стыке языка и памяти.</p></div>
+      <div class="card"><div class="ic">⊘</div><h3>Лишнее</h3><p>Что не подходит и почему. Категоризация — база мышления.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>Как это работает</h2>
+    <p class="sub">Никакой магии: три шага, каждый занимает секунды.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Чек-ин</h3><p>Отметьте, как голова сегодня. Это не формальность: по нему мы понимаем, что результаты — про вас, а не про недосып.</p></div>
+      <div class="step"><div class="num">2</div><h3>Микс</h3><p>Приложение собирает набор под то, что просело, и под то, что вы сами считаете слабым. С объяснением, почему именно так.</p></div>
+      <div class="step"><div class="num">3</div><h3>Динамика</h3><p>Через месяц видно, что выросло, а что стоит на месте. Проценты — ваши собственные, не сравнение с другими.</p></div>
+    </div>
+  </section>
+
+  <section id="honest">
+    <div class="honest">
+      <h3>Честно о границах</h3>
+      <p>Всемирная организация здравоохранения относит когнитивные тренировки к условной рекомендации с низкой достоверностью: польза малая и вероятная, вреда нет. Эффект на когнитивные функции — около 0,25 стандартного отклонения. Это немного.</p>
+      <p>Поэтому мы не обещаем повысить IQ, вылечить память или защитить от деменции. Приложение помогает замечать, как вы думаете, и держать ежедневную привычку — рядом с прогулкой, сном и контролем давления, которые доказаны сильнее.</p>
+      <p style="margin-bottom:0">Это не медицинское приложение и не диагностика.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Вопросы</h2>
+    <p class="sub">Коротко о том, что обычно спрашивают.</p>
+    <details><summary>Это бесплатно?</summary><p>Да. В первой версии нет платежей, рекламы и подписок. Позже появится платная расширенная версия, но базовый микс останется бесплатным.</p></details>
+    <details><summary>Нужен интернет?</summary><p>Нет. Приложение работает полностью офлайн, все результаты хранятся на телефоне.</p></details>
+    <details><summary>Куда уходят мои данные?</summary><p>Никуда. Нет аккаунтов, серверов и аналитики. Удалить всё можно одной кнопкой в разделе «Ещё».</p></details>
+    <details><summary>Это заменит тренировку памяти у врача?</summary><p>Нет. Это ежедневная разминка и самонаблюдение, а не лечение и не диагностика. Если память беспокоит — идите к врачу.</p></details>
+    <details><summary>Почему только Android?</summary><p>Первая версия — Android. iOS появится позже; веб-версия уже работает в браузере.</p></details>
+  </section>
+
+  <section id="download">
+    <div class="dl">
+      <div>
+        <h3>Скачать</h3>
+        <p class="note" style="margin:4px 0 0">Файл <b>razminka.apk</b>. При установке Android спросит разрешение — это нормально для приложений не из магазина.</p>
+      </div>
+      <a class="btn" href="razminka.apk" download>Скачать APK</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Разминка</b> · версия 0.1 · 2026</p>
+    <p>Не медицинское приложение. Не заменяет консультацию врача.</p>
+    <p>Работает офлайн. Данные не покидают устройство.</p>
+  </div>
+</footer>
+
+</body>
+</html>
